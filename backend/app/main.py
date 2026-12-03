@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.database import check_db_connection, init_db
@@ -55,8 +57,18 @@ def create_app() -> FastAPI:
     app.include_router(users.router)
     app.include_router(chat.router)
 
-    @app.get("/", tags=["System"], summary="API Root")
-    def root() -> dict[str, str]:
+    dist_dir = Path(settings.frontend_dist_dir)
+    index_html = dist_dir / "index.html"
+    assets_dir = dist_dir / "assets"
+    serve_spa = settings.serve_frontend and index_html.is_file()
+
+    if serve_spa and assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    @app.get("/", tags=["System"], summary="API Root or Frontend SPA")
+    def root():
+        if serve_spa:
+            return FileResponse(str(index_html))
         return {
             "service": settings.app_name,
             "version": settings.app_version,

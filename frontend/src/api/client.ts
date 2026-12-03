@@ -7,8 +7,8 @@ import type {
   UserProfile,
 } from "../types";
 
-const RAW_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) || "/api";
-export const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
+const RAW_BASE_URL = import.meta.env.VITE_API_URL as string | undefined;
+export const API_BASE_URL = (RAW_BASE_URL !== undefined ? RAW_BASE_URL : "/api").replace(/\/+$/, "");
 
 export const SWAGGER_DOCS_URL =
   API_BASE_URL === "/api" ? "http://localhost:8000/docs" : `${API_BASE_URL}/docs`;

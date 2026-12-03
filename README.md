@@ -57,7 +57,19 @@ Taskapi/
 
 ---
 
-## Quick Start with Docker (Recommended)
+## Deploy Public Link on Render (1-Click with Free PostgreSQL)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/vigneshwaran23td0730-ai/Taskapi)
+
+1. Click **Deploy to Render** above (or open [render.com](https://render.com) -> **New +** -> **Blueprint** -> select `vigneshwaran23td0730-ai/Taskapi`).
+2. Render automatically reads [render.yaml](render.yaml) and [Dockerfile.render](Dockerfile.render) to provision:
+   - A managed **PostgreSQL** database (`taskapi-db`)
+   - The **FastAPI + React** web service with `JWT_SECRET_KEY` auto-generated and `ALLOW_FREE_AI=true`
+3. Once live, share your public Render URL (`https://<your-app>.onrender.com`) — `/` opens the React UI and `/docs` opens Swagger!
+
+---
+
+## Quick Start with Docker (Recommended for Local)
 
 1. **Clone the repository**
    ```bash

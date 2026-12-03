@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     # Database
     database_url: str = "postgresql+psycopg://taskapi:taskapi_secret@localhost:5432/taskapi_db"
 
+    # Optional single-service static frontend hosting (used in cloud deploys like Render)
+    serve_frontend: bool = False
+    frontend_dist_dir: str = "../frontend/dist"
+
     # JWT
     jwt_secret_key: str = "dev-secret-change-in-production-at-least-32-chars"
     jwt_algorithm: str = "HS256"
@@ -49,6 +53,16 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, v: str) -> str:
+        url = v.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://") and "+psycopg" not in url.split("://", 1)[0]:
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
 
     @field_validator("cors_origins")
     @classmethod
