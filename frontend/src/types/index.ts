@@ -46,3 +46,11 @@ export interface ApiErrorPayload {
   details?: ApiErrorDetail[] | null;
   status_code: number;
 }
+
+export type AIProviderOption = "auto" | "gemini" | "openai" | "mock";
+
+export interface AISettings {
+  provider: AIProviderOption;
+  apiKey: string;
+  model: string;
+}

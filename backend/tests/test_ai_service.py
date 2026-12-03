@@ -15,9 +15,23 @@ async def test_ai_service_mock_fallback() -> None:
         gemini_api_key="",
     )
     service = AIService(settings)
-    result = await service.ask("What is FastAPI?")
-    assert result.provider == "mock"
-    assert "FastAPI" in result.answer
+    python_res = await service.ask("what is python")
+    assert python_res.provider == "mock"
+    assert "Guido van Rossum" in python_res.answer
+
+    ai_res = await service.ask("what is ai")
+    assert "Artificial Intelligence" in ai_res.answer
+
+    math_res = await service.ask("what is 25 * 4 + 10?")
+    assert "110" in math_res.answer
+
+
+@pytest.mark.asyncio
+async def test_ai_service_auto_detects_override_gemini_key() -> None:
+    settings = Settings(ai_provider="auto", allow_mock_fallback=True)
+    service = AIService(settings)
+    assert service.resolve_provider(override_api_key="AIzaFakeKey123") == "gemini"
+    assert service.resolve_provider(override_api_key="sk-FakeKey123") == "openai"
 
 
 @pytest.mark.asyncio

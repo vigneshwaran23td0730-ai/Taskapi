@@ -21,6 +21,7 @@ class FakeAIService(AIService):
         self,
         question: str,
         history: list[tuple[str, str]] | None = None,
+        **kwargs,
     ) -> AIResult:
         return AIResult(
             answer=f"Mocked AI response for: {question}",

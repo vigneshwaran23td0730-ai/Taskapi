@@ -1,6 +1,6 @@
 from datetime import datetime
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -128,6 +128,20 @@ class ChatAskRequest(BaseModel):
         description="Question to submit to the AI assistant",
         examples=["Explain how JWT authentication works in FastAPI."],
     )
+    provider: Literal["auto", "openai", "gemini", "mock"] | None = Field(
+        default=None,
+        description="Optional AI provider override for this request",
+    )
+    api_key: str | None = Field(
+        default=None,
+        max_length=300,
+        description="Optional OpenAI or Gemini API key override (never persisted)",
+    )
+    model: str | None = Field(
+        default=None,
+        max_length=100,
+        description="Optional model override for this request",
+    )
 
     @field_validator("question")
     @classmethod
@@ -136,6 +150,14 @@ class ChatAskRequest(BaseModel):
         if not cleaned:
             raise ValueError("Question cannot be empty or whitespace only.")
         return cleaned
+
+    @field_validator("api_key", "model")
+    @classmethod
+    def strip_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
 
 class ChatMessageResponse(BaseModel):

@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AlertCircle, Loader2, RefreshCw, Send, Sparkles, Trash2 } from "lucide-react";
 import { ApiError, apiClient } from "../api/client";
-import type { ChatMessage } from "../types";
+import type { AISettings, ChatMessage } from "../types";
 
 interface ChatInterfaceProps {
   token: string;
+  aiSettings: AISettings;
   onChatCountChange: () => void;
   onUnauthorized: () => void;
 }
 
 const STARTER_PROMPTS = [
+  "What is Python?",
   "Explain how JWT authentication works in FastAPI.",
-  "What are best practices for PostgreSQL indexing?",
-  "Summarize why Docker Compose helps full-stack apps.",
+  "What is Artificial Intelligence?",
 ];
 
 export function ChatInterface({
   token,
+  aiSettings,
   onChatCountChange,
   onUnauthorized,
 }: ChatInterfaceProps) {
@@ -59,7 +61,7 @@ export function ChatInterface({
     setSending(true);
     setError(null);
     try {
-      const created = await apiClient.askQuestion(token, trimmed);
+      const created = await apiClient.askQuestion(token, trimmed, aiSettings);
       setMessages((prev) => [...prev, created]);
       setQuestion("");
       onChatCountChange();

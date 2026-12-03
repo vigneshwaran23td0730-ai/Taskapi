@@ -6,7 +6,7 @@ from tests.conftest import register_and_get_headers
 
 
 class FailingAIService(AIService):
-    async def ask(self, question: str, history=None):
+    async def ask(self, question: str, history=None, **kwargs):
         raise AIProviderError("Simulated upstream outage", status_code=502)
 
 

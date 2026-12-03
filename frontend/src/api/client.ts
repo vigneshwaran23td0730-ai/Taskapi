@@ -1,4 +1,5 @@
 import type {
+  AISettings,
   ApiErrorPayload,
   ChatHistoryResponse,
   ChatMessage,
@@ -111,12 +112,26 @@ export const apiClient = {
     return request<UserProfile>("/users/me", { method: "GET" }, token);
   },
 
-  askQuestion(token: string, question: string): Promise<ChatMessage> {
+  askQuestion(
+    token: string,
+    question: string,
+    aiSettings?: AISettings
+  ): Promise<ChatMessage> {
+    const body: Record<string, string> = { question };
+    if (aiSettings?.provider && aiSettings.provider !== "auto") {
+      body.provider = aiSettings.provider;
+    }
+    if (aiSettings?.apiKey?.trim()) {
+      body.api_key = aiSettings.apiKey.trim();
+    }
+    if (aiSettings?.model?.trim()) {
+      body.model = aiSettings.model.trim();
+    }
     return request<ChatMessage>(
       "/chat/ask",
       {
         method: "POST",
-        body: JSON.stringify({ question }),
+        body: JSON.stringify(body),
       },
       token
     );

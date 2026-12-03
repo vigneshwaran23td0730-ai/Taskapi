@@ -39,7 +39,13 @@ async def ask_ai_question(
     ).all()
     recent_history = list(reversed([(row[0], row[1]) for row in recent_rows]))
 
-    ai_result = await ai_service.ask(question=payload.question, history=recent_history)
+    ai_result = await ai_service.ask(
+        question=payload.question,
+        history=recent_history,
+        override_provider=payload.provider,
+        override_api_key=payload.api_key,
+        override_model=payload.model,
+    )
 
     record = ChatMessage(
         user_id=current_user.id,
