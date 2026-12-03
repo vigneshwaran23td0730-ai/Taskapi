@@ -1,8 +1,15 @@
 from functools import lru_cache
+import os
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    if os.getenv("RENDER") and not os.getenv("DATABASE_URL"):
+        return "sqlite:///./taskapi.db"
+    return "postgresql+psycopg://taskapi:taskapi_secret@localhost:5432/taskapi_db"
 
 
 class Settings(BaseSettings):
@@ -16,7 +23,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
 
     # Database
-    database_url: str = "postgresql+psycopg://taskapi:taskapi_secret@localhost:5432/taskapi_db"
+    database_url: str = Field(default_factory=_default_database_url)
 
     # Optional single-service static frontend hosting (used in cloud deploys like Render)
     serve_frontend: bool = False
