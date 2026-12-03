@@ -481,6 +481,27 @@ textarea {
   border-bottom-left-radius: 4px;
 }
 
+.inline-code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.14);
+  color: #e2e8f0;
+}
+
+.code-block {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.84rem;
+  margin: 0.55rem 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #0b1020;
+  overflow-x: auto;
+  white-space: pre;
+}
+
 .bubble-meta {
   display: flex;
   align-items: center;

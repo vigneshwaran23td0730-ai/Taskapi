@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { AlertCircle, Loader2, RefreshCw, Send, Sparkles, Trash2 } from "lucide-react";
 import { ApiError, apiClient } from "../api/client";
 import type { AISettings, ChatMessage } from "../types";
+import { FormattedText } from "./FormattedText";
 
 interface ChatInterfaceProps {
   token: string;
@@ -163,7 +164,7 @@ export function ChatInterface({
                 </div>
                 <div className="bubble-row">
                   <div className="bubble ai">
-                    <div>{item.answer}</div>
+                    <FormattedText content={item.answer} />
                     <div className="bubble-meta">
                       <span className="model-badge">
                         {item.provider} · {item.model_used}
