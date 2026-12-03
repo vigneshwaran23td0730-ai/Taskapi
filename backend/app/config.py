@@ -24,8 +24,12 @@ class Settings(BaseSettings):
     jwt_access_token_expire_minutes: int = 60
 
     # AI Provider
-    ai_provider: Literal["auto", "openai", "gemini", "mock"] = "auto"
+    ai_provider: Literal["auto", "openai", "gemini", "free", "mock"] = "auto"
+    allow_free_ai: bool = True
     allow_mock_fallback: bool = True
+
+    free_ai_url: str = "https://text.pollinations.ai/openai"
+    free_ai_model: str = "openai"
 
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"

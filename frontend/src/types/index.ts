@@ -47,7 +47,7 @@ export interface ApiErrorPayload {
   status_code: number;
 }
 
-export type AIProviderOption = "auto" | "gemini" | "openai" | "mock";
+export type AIProviderOption = "auto" | "free" | "gemini" | "openai" | "mock";
 
 export interface AISettings {
   provider: AIProviderOption;

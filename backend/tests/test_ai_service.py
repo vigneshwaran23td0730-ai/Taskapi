@@ -10,6 +10,7 @@ from app.services.ai_service import AIService
 async def test_ai_service_mock_fallback() -> None:
     settings = Settings(
         ai_provider="auto",
+        allow_free_ai=False,
         allow_mock_fallback=True,
         openai_api_key="",
         gemini_api_key="",
@@ -27,6 +28,35 @@ async def test_ai_service_mock_fallback() -> None:
 
 
 @pytest.mark.asyncio
+async def test_ai_service_auto_uses_free_provider_and_parses_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_post_json(self, url, headers, payload, provider):
+        assert provider == "pollinations-free"
+        assert "text.pollinations.ai" in url
+        assert payload["messages"][-1]["content"] == "what is java?"
+        return {
+            "model": "gpt-6-luna-classic",
+            "choices": [
+                {"message": {"content": "Java is an object-oriented programming language."}}
+            ],
+        }
+
+    monkeypatch.setattr(AIService, "_post_json", fake_post_json)
+    settings = Settings(
+        ai_provider="auto",
+        allow_free_ai=True,
+        openai_api_key="",
+        gemini_api_key="",
+    )
+    service = AIService(settings)
+    assert service.resolve_provider() == "free"
+    result = await service.ask("what is java?")
+    assert result.provider == "pollinations-free"
+    assert "Java is an object-oriented" in result.answer
+
+
+@pytest.mark.asyncio
 async def test_ai_service_auto_detects_override_gemini_key() -> None:
     settings = Settings(ai_provider="auto", allow_mock_fallback=True)
     service = AIService(settings)
@@ -38,6 +68,7 @@ async def test_ai_service_auto_detects_override_gemini_key() -> None:
 async def test_ai_service_unconfigured_error() -> None:
     settings = Settings(
         ai_provider="auto",
+        allow_free_ai=False,
         allow_mock_fallback=False,
         openai_api_key="",
         gemini_api_key="",

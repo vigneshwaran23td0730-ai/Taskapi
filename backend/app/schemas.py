@@ -128,7 +128,7 @@ class ChatAskRequest(BaseModel):
         description="Question to submit to the AI assistant",
         examples=["Explain how JWT authentication works in FastAPI."],
     )
-    provider: Literal["auto", "openai", "gemini", "mock"] | None = Field(
+    provider: Literal["auto", "openai", "gemini", "free", "mock"] | None = Field(
         default=None,
         description="Optional AI provider override for this request",
     )

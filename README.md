@@ -6,7 +6,7 @@ A full-stack **Mini AI Assistant** built with **Python**, **FastAPI**, **Postgre
 
 - **User Registration & Login**: Password hashing with `bcrypt` and unique username/email enforcement.
 - **JWT Authentication**: Stateless `HS256` Bearer token protection for user and chat endpoints.
-- **AI Question Answering (`POST /chat/ask`)**: Supports **OpenAI**, **Google Gemini**, or any OpenAI-compatible endpoint (plus an optional local demo fallback when no API key is configured).
+- **AI Question Answering (`POST /chat/ask`)**: Supports **OpenAI**, **Google Gemini**, or a **free zero-key AI API** (`https://text.pollinations.ai/openai`, active automatically when no API key is configured) with offline fallback.
 - **PostgreSQL Persistence**: Stores users and user-scoped Q&A chat history in PostgreSQL (`database/schema.sql`).
 - **Chat History (`GET /chat/history`)**: Paginated, sortable (`asc`/`desc`) history retrieval + message deletion.
 - **User Profile (`GET /users/me`)**: Returns authenticated user info and total chat count.

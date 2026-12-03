@@ -58,7 +58,8 @@ export function AISettingsModal({ settings, onSave, onClose }: AISettingsModalPr
               value={provider}
               onChange={(e) => setProvider(e.target.value as AIProviderOption)}
             >
-              <option value="auto">Auto (detect from API key / server .env)</option>
+              <option value="auto">Auto (API key if set, otherwise Free AI API)</option>
+              <option value="free">Free AI API (no key required)</option>
               <option value="gemini">Google Gemini</option>
               <option value="openai">OpenAI</option>
               <option value="mock">Built-in Offline Assistant</option>

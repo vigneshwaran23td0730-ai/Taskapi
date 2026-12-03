@@ -188,6 +188,8 @@ class AIService:
                 return "openai"
             if self.settings.gemini_api_key.strip():
                 return "gemini"
+            if self.settings.allow_free_ai:
+                return "free"
             if self.settings.allow_mock_fallback:
                 return "mock"
             raise AIProviderError(
@@ -224,11 +226,71 @@ class AIService:
                 api_key_override=override_api_key,
                 model_override=override_model,
             )
+        if provider == "free":
+            try:
+                return await self._ask_free(
+                    question,
+                    history or [],
+                    model_override=override_model,
+                )
+            except AIProviderError as exc:
+                explicit_free = (override_provider or self.settings.ai_provider) == "free"
+                if explicit_free or not self.settings.allow_mock_fallback:
+                    raise
+                logger.warning("Free AI API unavailable (%s); using built-in fallback.", exc.message)
+                return self._ask_mock(question)
         if provider == "mock":
             return self._ask_mock(question)
         raise AIProviderError(
             message=f"Unsupported AI provider: {provider}",
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    def _build_openai_messages(
+        self,
+        question: str,
+        history: list[tuple[str, str]],
+    ) -> list[dict[str, str]]:
+        messages: list[dict[str, str]] = [
+            {"role": "system", "content": self.settings.ai_system_prompt}
+        ]
+        for prev_q, prev_a in history[-4:]:
+            messages.append({"role": "user", "content": prev_q})
+            messages.append({"role": "assistant", "content": prev_a})
+        messages.append({"role": "user", "content": question})
+        return messages
+
+    async def _ask_free(
+        self,
+        question: str,
+        history: list[tuple[str, str]],
+        model_override: str | None = None,
+    ) -> AIResult:
+        model = (model_override or self.settings.free_ai_model).strip()
+        payload = {
+            "model": model,
+            "messages": self._build_openai_messages(question, history),
+            "temperature": 0.7,
+        }
+        data = await self._post_json(
+            url=self.settings.free_ai_url,
+            headers={"Content-Type": "application/json"},
+            payload=payload,
+            provider="pollinations-free",
+        )
+        try:
+            content = data["choices"][0]["message"]["content"].strip()
+        except (KeyError, IndexError, AttributeError, TypeError) as exc:
+            logger.error("Unexpected free AI response payload: %s", data)
+            raise AIProviderError("Received an invalid response format from the free AI API.") from exc
+
+        if not content:
+            raise AIProviderError("Free AI API returned an empty response.")
+
+        return AIResult(
+            answer=content,
+            provider="pollinations-free",
+            model_used=data.get("model", model),
         )
 
     async def _ask_openai(
@@ -246,13 +308,7 @@ class AIService:
             )
 
         model = (model_override or self.settings.openai_model).strip()
-        messages: list[dict[str, str]] = [
-            {"role": "system", "content": self.settings.ai_system_prompt}
-        ]
-        for prev_q, prev_a in history[-4:]:
-            messages.append({"role": "user", "content": prev_q})
-            messages.append({"role": "assistant", "content": prev_a})
-        messages.append({"role": "user", "content": question})
+        messages = self._build_openai_messages(question, history)
 
         base_url = self.settings.openai_base_url.rstrip("/")
         url = f"{base_url}/chat/completions"
